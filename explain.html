@@ -1,0 +1,870 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>미션 3-1 · 코딩 없이 만든 AI 업무 자동화 — 결과 설명</title>
+<style>
+:root{--bg:#f5f6fa;--card:#fff;--ink:#1c2030;--muted:#667086;--line:#e3e6ee;--accent:#4f46e5;--make:#7c3aed;--n8n:#ea4b71;--ok:#16a34a;--warn:#d97706;--urgent:#dc2626}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:70px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 "Pretendard","Noto Sans KR","Malgun Gothic",system-ui,sans-serif}
+a{color:var(--accent)}
+.wrap{max-width:1160px;margin:0 auto;padding:0 20px}
+nav.top{position:sticky;top:0;z-index:50;background:rgba(255,255,255,.93);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+nav.top .wrap{display:flex;gap:4px;overflow-x:auto;align-items:center;height:54px}
+nav.top a{white-space:nowrap;padding:7px 12px;border-radius:99px;font-size:14px;color:var(--muted);text-decoration:none;font-weight:600}
+nav.top a.on{background:var(--accent);color:#fff}
+.brand{font-weight:800;margin-right:10px;white-space:nowrap}
+.hero{background:linear-gradient(135deg,#1e1b4b,#4338ca 55%,#7c3aed);color:#fff;padding:64px 0 54px}
+.hero h1{font-size:40px;line-height:1.25;margin:0 0 10px}
+.hero p{font-size:19px;opacity:.92;margin:0 0 26px;max-width:760px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.3);border-radius:99px;padding:5px 14px;font-size:14px;font-weight:600}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px;margin-top:30px}
+.stat{background:rgba(255,255,255,.12);border-radius:14px;padding:14px 16px}
+.stat b{display:block;font-size:30px;line-height:1.1}
+.stat span{font-size:13px;opacity:.85}
+.map{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:34px}
+.map .n{background:#fff;color:var(--ink);border-radius:12px;padding:10px 14px;font-weight:700;font-size:14px;text-align:center;line-height:1.35}
+.map .n small{display:block;font-weight:500;color:var(--muted);font-size:12px}
+.map .ar{font-size:22px;opacity:.8}
+.map .tools{display:flex;flex-direction:column;gap:6px}
+.map .tools .n:first-child{border-left:5px solid var(--make)}.map .tools .n:last-child{border-left:5px solid var(--n8n)}
+section{padding:64px 0 8px}
+.sec-h{display:flex;gap:14px;align-items:center;margin-bottom:6px}
+.num{background:var(--accent);color:#fff;border-radius:12px;min-width:38px;height:38px;display:grid;place-items:center;font-weight:800}
+h2{font-size:29px;margin:0}
+h3{font-size:20px;margin:26px 0 10px}
+.lead{color:var(--muted);margin:6px 0 20px;font-size:17px}
+.say{background:#eef2ff;border:1px solid #c7d2fe;border-radius:14px;padding:12px 18px;margin:0 0 22px}
+.say b{color:#3730a3}.say ul{margin:6px 0 0;padding-left:20px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:20px;box-shadow:0 1px 2px rgba(20,24,40,.04)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:18px}.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+@media(max-width:860px){.grid2,.grid3{grid-template-columns:1fr}.hero h1{font-size:30px}}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{border-bottom:1px solid var(--line);padding:10px 12px;text-align:left;vertical-align:top}
+th{background:#f0f2f8;font-size:13px;color:var(--muted)}
+.ok{color:var(--ok);font-weight:800}
+.tag{display:inline-block;border-radius:99px;padding:2px 10px;font-size:12px;font-weight:700;color:#fff}
+.t-make{background:var(--make)}.t-n8n{background:var(--n8n)}.t-fix{background:var(--warn)}.t-ok{background:var(--ok)}.t-no{background:#64748b}
+.ctl{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 14px}
+.ctl .grp{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+button,select{font:inherit;font-size:14px;font-weight:700;border-radius:10px;border:1px solid var(--line);background:#fff;padding:8px 14px;cursor:pointer;color:var(--ink)}
+button.pri{background:var(--accent);color:#fff;border-color:var(--accent)}
+button.sc.on{background:#1e1b4b;color:#fff;border-color:#1e1b4b}
+button:hover{filter:brightness(.96)}
+.status{font-size:13px;color:var(--muted);margin-left:auto}
+.tool{margin-bottom:22px;overflow:hidden;padding:0}
+.tool-h{display:flex;align-items:center;gap:10px;padding:12px 18px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.tool-h b{font-size:17px}.tool-h span.d{color:var(--muted);font-size:14px}
+.canvas{overflow-x:auto}
+.canvas svg{display:block;width:100%;min-width:760px;height:auto}
+.canvas.make{background:#f1effa}
+.canvas.n8n{background:#1b1b1d;background-image:radial-gradient(#34343a 1px,transparent 1px);background-size:18px 18px}
+.below{display:grid;grid-template-columns:1.15fr 1fr;gap:0;border-top:1px solid var(--line)}
+@media(max-width:860px){.below{grid-template-columns:1fr}}
+.insp{padding:16px 18px;min-height:230px}
+.insp .ph{color:var(--muted)}
+.ins-h{display:flex;gap:8px;align-items:center;margin-bottom:4px}
+.ins-step{background:var(--accent);color:#fff;border-radius:8px;font-size:12px;font-weight:800;padding:1px 8px;white-space:nowrap}
+.ins-plain{margin:2px 0 10px}
+.io{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.io-l{font-size:11px;font-weight:800;color:var(--muted);letter-spacing:.06em}.io-l.out{color:var(--ok)}
+pre{margin:2px 0 0;background:#0f172a;color:#e2e8f0;border-radius:10px;padding:10px 12px;font:12.5px/1.55 Consolas,"D2Coding",monospace;white-space:pre-wrap;word-break:break-all;max-height:190px;overflow:auto}
+.ins-note{margin-top:10px;background:#fff7ed;border:1px solid #fed7aa;border-radius:10px;padding:8px 12px;font-size:14px}
+.res{padding:16px 18px;background:#fafbfd;border-left:1px solid var(--line);display:flex;flex-direction:column;gap:12px}
+@media(max-width:860px){.res{border-left:0;border-top:1px solid var(--line)}.io{grid-template-columns:1fr}}
+.res h5{margin:0 0 4px;font-size:12px;color:var(--muted);letter-spacing:.04em}
+.dc{background:#313338;border-radius:10px;padding:10px 12px;color:#dbdee1;font-size:13.5px;min-height:62px}
+.dc .hd{color:#fff;font-weight:700;font-size:12px;margin-bottom:6px}
+.dc .m{display:flex;gap:9px;margin-top:8px;animation:pop .5s ease}
+.dc .av{flex:none;width:30px;height:30px;border-radius:50%;background:#5865f2;display:grid;place-items:center;font-size:15px}
+.dc .m b{color:#fff;font-size:13px}.dc .m i{font-style:normal;color:#949ba4;font-size:11px;margin-left:6px}
+.dc .m div.t{display:-webkit-box;-webkit-line-clamp:5;-webkit-box-orient:vertical;overflow:hidden}
+.dc .empty,.sh .empty{color:#8b93a6;font-size:13px}
+.sh{background:#fff;border:1px solid var(--line);border-radius:10px;overflow:auto;max-height:190px}
+.sh table{font-size:12px}.sh th,.sh td{padding:5px 8px;white-space:nowrap;max-width:210px;overflow:hidden;text-overflow:ellipsis}
+.sh tr.new{animation:flash 1.4s ease}
+.meter{display:flex;gap:14px;flex-wrap:wrap;margin:0 0 14px}
+.meter div{background:#fff;border:1px solid var(--line);border-radius:12px;padding:8px 14px;font-size:13px;color:var(--muted)}
+.meter b{display:block;font-size:22px;color:var(--ink)}
+@keyframes pop{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@keyframes flash{0%,40%{background:#dcfce7}100%{background:transparent}}
+.flow text{font-family:"Pretendard","Noto Sans KR","Malgun Gothic",system-ui,sans-serif}
+.flow .lbl{font-size:13px;font-weight:700;text-anchor:middle}.flow .sub{font-size:11px;text-anchor:middle}
+.make .lbl{fill:#1c2030}.make .sub{fill:#6b7285}.n8n .lbl{fill:#ececf0}.n8n .sub{fill:#9a9aa6}
+.flow .ico{text-anchor:middle;dominant-baseline:central;pointer-events:none}
+.make .edge path{fill:none;stroke:#b9b2da;stroke-width:5;stroke-dasharray:1 10;stroke-linecap:round}
+.make .edge.live path{stroke:var(--make);animation:dash .5s linear infinite}
+.make .edge.done path{stroke:#8b5cf6}
+.n8n .edge path{fill:none;stroke:#5a5a63;stroke-width:2.5}
+.n8n .edge.live path{stroke:#ff6d5a;stroke-dasharray:6 6;animation:dash .5s linear infinite}
+.n8n .edge.done path{stroke:#9a9aa8}
+.edge.skip{opacity:.28}
+@keyframes dash{to{stroke-dashoffset:-22}}
+.elab rect{fill:#fff;stroke:#d9d4ee}.n8n .elab rect{fill:#2a2a2e;stroke:#4a4a52}
+.elab text{font-size:11.5px;font-weight:700;text-anchor:middle;dominant-baseline:central;fill:#4c1d95}.n8n .elab text{fill:#ddd}
+.item{font-size:11px;fill:#7ee0a0;text-anchor:middle;opacity:0;transition:opacity .4s}
+.token{fill:var(--make);stroke:#fff;stroke-width:2;opacity:0;filter:drop-shadow(0 0 6px rgba(124,58,237,.8))}
+.n8n .token{fill:#ff6d5a;filter:drop-shadow(0 0 6px rgba(255,109,90,.9))}
+.node .ring{fill:none;stroke:#f59e0b;stroke-width:4;opacity:0;transform-box:fill-box;transform-origin:center}
+.node.active .ring{animation:ring .55s ease-out infinite}
+@keyframes ring{from{opacity:.9;transform:scale(.9)}to{opacity:0;transform:scale(1.35)}}
+.node .badge{opacity:0;transition:opacity .3s}.node.done .badge{opacity:1}
+.node .body{transition:filter .3s}.node.active .body{filter:drop-shadow(0 0 10px rgba(245,158,11,.8))}
+.lane{margin:0 0 18px}
+.lane-h{display:flex;gap:10px;align-items:center;margin-bottom:8px;font-weight:700;flex-wrap:wrap}
+.track{position:relative;display:grid;grid-template-columns:repeat(5,1fr);padding-bottom:6px}
+.track:before{content:"";position:absolute;left:10%;right:10%;top:26px;height:5px;background:#e5e7f0;border-radius:3px}
+.track .fill{position:absolute;left:10%;top:26px;height:5px;background:linear-gradient(90deg,#6366f1,#22c55e);border-radius:3px;width:0}
+.track .dot{position:absolute;top:19px;left:10%;width:19px;height:19px;margin-left:-9px;border-radius:50%;background:#fff;border:4px solid var(--accent);opacity:0}
+.stop{text-align:center;font-size:13px;position:relative;z-index:1}
+.stop .c{width:52px;height:52px;border-radius:50%;margin:0 auto 4px;display:grid;place-items:center;background:#fff;border:3px solid #d5d9e6;font-size:22px;transition:.3s}
+.stop.hit .c{border-color:var(--ok);background:#f0fdf4}
+.stop.wait .c{border-color:var(--warn);background:#fffbeb}
+.stop small{display:block;color:var(--muted);font-size:12px;line-height:1.3}
+.clock{font:700 22px Consolas,monospace;margin-left:auto}
+.verdict{margin-top:6px;font-size:15px;display:none}
+.verdict.on{display:block}
+.gal{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:14px;margin-top:14px}
+.gal figure{margin:0;background:#fff;border:1px solid var(--line);border-radius:14px;overflow:hidden;cursor:zoom-in}
+.gal img{display:block;width:100%;height:140px;object-fit:cover;object-position:top;background:#eee}
+.gal figcaption{padding:8px 12px;font-size:13px;color:var(--muted);line-height:1.4}
+.lb{position:fixed;inset:0;background:rgba(10,12,24,.88);z-index:100;display:none;place-items:center;padding:24px;cursor:zoom-out}
+.lb.on{display:grid}.lb figure{margin:0;max-width:1200px;text-align:center}.lb img{max-width:100%;max-height:80vh;border-radius:10px;background:#fff}
+.lb figcaption{color:#e5e7f0;margin-top:10px}
+.tl{position:relative;margin:0;padding:0 0 0 28px;list-style:none}
+.tl:before{content:"";position:absolute;left:9px;top:6px;bottom:6px;width:3px;background:#d7dbea}
+.tl li{position:relative;margin:0 0 12px;background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px 14px;font-size:14.5px}
+.tl li:before{content:"";position:absolute;left:-26px;top:16px;width:13px;height:13px;border-radius:50%;background:#fff;border:3px solid var(--accent)}
+.tl li.fix{border-color:#fcd34d;background:#fffbeb}.tl li.fix:before{border-color:var(--warn)}
+.tl .d{font-size:12px;color:var(--muted);font-weight:700}
+.lim h4{margin:0 0 6px}.lim .by{font-size:14px;color:var(--muted)}
+details{background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px 16px;margin-bottom:10px}
+summary{cursor:pointer;font-weight:700}
+details p{margin:8px 0 0}
+footer{margin-top:60px;background:#1e1b4b;color:#c7d2fe;padding:30px 0;font-size:14px}
+footer a{color:#fff}
+.reveal{opacity:0;transform:translateY(14px);transition:.6s}.reveal.in{opacity:1;transform:none}
+@media(prefers-reduced-motion:reduce){.reveal{opacity:1;transform:none;transition:none}*{animation-duration:.01s!important}}
+.mut{color:var(--muted);font-size:14px;margin:0 0 12px}
+.node{cursor:pointer}.node:focus{outline:none}.node:focus-visible .body{filter:drop-shadow(0 0 8px #4f46e5)}
+.node:hover .body{filter:drop-shadow(0 0 8px rgba(79,70,229,.55))}
+.node.sel .ring{opacity:.95;stroke:#4f46e5}
+.node.hl .ring{animation:ring .6s ease-out 4;stroke:#ec4899}
+.mine{background:#fff;border:1px dashed #a5b4fc;border-radius:14px;padding:12px 16px;margin:0 0 14px}
+.mine .row{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.mine input{flex:1 1 150px;min-width:120px;font:inherit;font-size:14px;padding:8px 12px;border:1px solid var(--line);border-radius:10px}
+.mine input:focus,.calc input:focus-visible,button:focus-visible,.hlrow:focus-visible,.tip:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.hlrow{cursor:pointer}.hlrow:hover td{background:#f5f3ff}.hlrow.on td{background:#ede9fe}
+.tip{border-bottom:1px dotted var(--accent);cursor:help;position:relative}
+.tip:hover:after,.tip:focus:after{content:attr(data-tip);position:absolute;left:0;top:130%;z-index:20;width:240px;background:#1e1b4b;color:#fff;font-size:13px;font-weight:500;line-height:1.5;padding:8px 12px;border-radius:10px;box-shadow:0 6px 20px rgba(0,0,0,.25);white-space:normal}
+.calc .sl{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;margin:12px 0}
+.calc label{display:block;font-size:14px;font-weight:600}.calc output{font-weight:800;color:var(--accent)}
+.calc input[type=range]{width:100%;accent-color:var(--accent)}
+.calc .chk{display:flex;gap:8px;align-items:center}
+.gauge .bar{position:relative;height:22px;background:#e8eaf3;border-radius:99px;overflow:hidden}
+.gauge .bar i{display:block;height:100%;width:0;border-radius:99px;transition:width .35s,background .35s}
+.gauge .bar .lim{position:absolute;right:10px;top:0;font-size:12px;line-height:22px;color:#475069;font-weight:700}
+#gt{margin-top:10px;font-size:15px}
+td.ok.told{color:#2563eb}
+.toast{position:fixed;left:50%;bottom:26px;transform:translate(-50%,20px);background:#1e1b4b;color:#fff;padding:10px 18px;border-radius:99px;font-size:14px;opacity:0;pointer-events:none;transition:.3s;z-index:90;max-width:90vw}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+.lb-nav{position:fixed;top:50%;transform:translateY(-50%);background:rgba(255,255,255,.18);color:#fff;border:0;width:48px;height:48px;border-radius:50%;font-size:24px;padding:0}
+.lb-nav[data-d="-1"]{left:18px}.lb-nav[data-d="1"]{right:18px}
+.ivsel{display:flex;gap:10px;align-items:center;flex-wrap:wrap;font-size:14px;font-weight:600}
+.ivsel label{display:flex;gap:4px;align-items:center;cursor:pointer}
+kbd{background:#eef0f7;border:1px solid #d5d9e6;border-radius:6px;padding:0 6px;font:12px Consolas,monospace}
+</style>
+</head>
+<body>
+
+<nav class="top"><div class="wrap">
+  <span class="brand">미션 3-1</span>
+  <a href="#intro">한눈에</a><a href="#check">요구사항 대조</a><a href="#p1">① 두 도구 시연</a><a href="#compare">② 비교 결과</a>
+  <a href="#p2">③ 자유 주제 자동화</a><a href="#code">④ 코드 시도</a><a href="#log">⑤ 작업·프롬프트 기록</a><a href="#limits">⑥ 한계</a><a href="#numbers">⑦ 숫자·Q&amp;A</a>
+</div></nav>
+
+<header class="hero" id="intro"><div class="wrap">
+  <h1>코딩 없이 내 일을 대신해 주는<br>AI Agent 만들기</h1>
+  <p>같은 업무를 <b>Make</b>와 <b>n8n</b> 두 도구로 만들어 비교하고, 직접 정한 업무(학습 질문 자동 응대)를 자동화한 뒤, 노코드로 막힌 지점과 코드로 푼 사례까지 기록했습니다.</p>
+  <div class="chips"><span class="chip">무료 플랜만 사용</span><span class="chip">가짜 테스트 데이터만 사용</span><span class="chip">키·토큰·이메일·실명은 가림</span><span class="chip">권한은 필요한 만큼만</span><span class="chip">🖱 노드 클릭 · ✍️ 직접 입력 · 🧮 계산기 — 눌러 보세요</span></div>
+  <div class="stats">
+    <div class="stat"><b>2</b><span>비교한 도구 (Make · n8n)</span></div>
+    <div class="stat"><b>2</b><span>자동화 프로젝트</span></div>
+    <div class="stat"><b>19</b><span>실행 캡처 (민감정보 가림)</span></div>
+    <div class="stat"><b>13</b><span>작업 기록 (수정 포함)</span></div>
+    <div class="stat"><b>3 + 1</b><span>한계 3건 + 코드 시도 1건</span></div>
+  </div>
+  <div class="map" aria-label="전체 구조">
+    <div class="n">Google Form<small>사람이 제출</small></div><span class="ar">→</span>
+    <div class="n">Google Sheet<small>새 행 생성</small></div><span class="ar">→</span>
+    <div class="tools"><div class="n">Make<small>모듈을 선으로 연결</small></div><div class="n">n8n<small>노드를 선으로 연결</small></div></div><span class="ar">→</span>
+    <div class="n">Gemini (생성형 AI)<small>분류 · 요약 · 답변 초안</small></div><span class="ar">→</span>
+    <div class="n">분기<small>조건에 따라 갈림</small></div><span class="ar">→</span>
+    <div class="n">Discord 알림<small>또는 Sheet 기록</small></div>
+  </div>
+</div></header>
+
+<main class="wrap">
+
+<section id="check" class="reveal">
+  <div class="sec-h"><span class="num">0</span><h2>미션 요구사항 ↔ 내 결과물</h2></div>
+  <p class="lead">평가 항목마다 어디에서 확인할 수 있는지 한 번에 보여 줍니다. 링크를 누르면 해당 부분으로 이동합니다.</p>
+  <p class="mut" id="told"></p>
+  <div class="card"><table>
+    <tr><th style="width:150px">산출물</th><th>요구사항</th><th style="width:70px">상태</th><th style="width:150px">확인 위치</th></tr>
+    <tr><td rowspan="4"><b>1. 비교분석보고서</b></td><td>같은 워크플로우를 노코드 도구 2개 이상에서 구현</td><td class="ok">✔</td><td><a href="#p1">① 두 도구 시연</a></td></tr>
+    <tr><td>도구별 설정·실행 캡처</td><td class="ok">✔</td><td><a href="#p1">① 증거 캡처</a></td></tr>
+    <tr><td>비교 항목 5개 이상 (실제 7개)</td><td class="ok">✔</td><td><a href="#compare">② 비교 결과</a></td></tr>
+    <tr><td>장단점 · 적합한 상황 · 연결한 계정과 서비스</td><td class="ok">✔</td><td><a href="#compare">② 비교 결과</a></td></tr>
+    <tr><td rowspan="4"><b>2. 설계문서</b></td><td>자유 주제 업무 정의, 도구 선택 근거(비교 항목 2개 이상)</td><td class="ok">✔</td><td><a href="#p2">③ 자유 주제</a></td></tr>
+    <tr><td>트리거 + 액션 2개 이상(생성형 AI 포함) + 분기</td><td class="ok">✔</td><td><a href="#p2">③ 자유 주제</a></td></tr>
+    <tr><td>두 분기 경로 실행 · AI 결과 전달 · 자동 실행 이력 캡처</td><td class="ok">✔</td><td><a href="#p2">③ 증거 캡처</a></td></tr>
+    <tr><td>작업 기록(수정 포함) · 프롬프트 3건 이상(카테고리 자동화), 서로 분리</td><td class="ok">✔</td><td><a href="#log">⑤ 기록</a></td></tr>
+    <tr><td rowspan="2"><b>3. 한계기록서</b></td><td>노코드 한계 3건 + 막힌 이유</td><td class="ok">✔</td><td><a href="#limits">⑥ 한계</a></td></tr>
+    <tr><td>코드 시도 1건 (요청 · 받은 코드 · 넣은 위치 · 결과)</td><td class="ok">✔</td><td><a href="#code">④ 코드 시도</a></td></tr>
+    <tr><td><b>가산점</b></td><td>무료 한도 안의 월 실행 수 계산, 중복 처리 확인</td><td class="ok">✔</td><td><a href="#numbers">⑦ 숫자</a></td></tr>
+  </table></div>
+</section>
+
+<section id="p1" class="reveal">
+  <div class="sec-h"><span class="num">1</span><h2>같은 업무를 두 도구로 — 움직여 보기</h2></div>
+  <p class="lead">업무: <b>고객 문의가 들어오면 AI가 긴급/일반/스팸으로 분류·요약 → 긴급이면 Discord로 알림, 아니면 시트에 기록</b></p>
+  <div class="say"><b>이렇게 설명하세요</b><ul>
+    <li>Google Form에 문의를 내면 시트에 한 줄이 생기고, 두 도구가 각자 그 줄을 보고 일을 시작합니다.</li>
+    <li>가운데 AI(Gemini)가 분류·요약을 하고, 마지막 갈림길에서 길이 나뉩니다.</li>
+    <li>두 도구는 <b>똑같은 프롬프트</b>를 썼고, 화면 속 값은 실제 테스트 입력과 결과입니다. 아래 버튼으로 세 가지 문의를 직접 흘려 보내 보세요.</li></ul></div>
+  <div class="ctl" id="c1"></div>
+  <form class="mine" id="f1"><b>✍️ 직접 문의를 써 보세요</b> <span class="mut">— 데모용: 실제 Gemini 대신 키워드 규칙으로 분류합니다 (긴급·스팸 단어가 들어 있는지 확인)</span>
+    <div class="row"><input id="f1n" placeholder="이름 (예: 홍테스트)" maxlength="12" aria-label="이름"><input id="f1t" placeholder="제목 (예: 로그인이 안 돼요)" maxlength="40" required aria-label="제목"><input id="f1b" placeholder="문의 내용" maxlength="120" required aria-label="문의 내용"><button class="pri">이 문의로 실행</button></div></form>
+  <p class="mut">🖱 도식의 <b>노드를 눌러 보세요</b> — 그 단계의 설명과 입력·출력이 열립니다. &nbsp; ⌨ <kbd>N</kbd> 다음 단계 · <kbd>P</kbd> 재생/정지 · <kbd>R</kbd> 처음으로</p>
+  <div id="p1tools"></div>
+  <h3>실제 실행 화면 (증거) <span style="font-size:14px;color:var(--muted)">— 클릭하면 크게 보입니다</span></h3>
+  <div class="gal" id="g1"></div>
+</section>
+
+<section id="compare" class="reveal">
+  <div class="sec-h"><span class="num">2</span><h2>두 도구 비교 결과</h2></div>
+  <p class="lead">위 시연에서 직접 본 차이를 7개 항목으로 정리했습니다.</p>
+  <p class="mut">💡 표의 <b>행을 누르면</b> 위 시연 도식에서 해당 부분이 반짝입니다.</p>
+  <div class="card"><table>
+    <tr><th style="width:140px">비교 항목</th><th><span class="tag t-make">Make</span></th><th><span class="tag t-n8n">n8n</span></th></tr>
+    <tr class="hlrow" tabindex="0" data-hl="f0,m1,m2,m3,m4,m5,m6,n1,n2,n3,n4,n5" data-msg="둥근 모듈(Make)과 사각 노드(n8n)를 비교해 보세요"><td><b>화면 구성</b></td><td>둥근 모듈을 선으로 연결</td><td>사각 노드를 선으로 연결. 열면 INPUT · 설정 · OUTPUT이 한 화면</td></tr>
+    <tr class="hlrow" tabindex="0" data-hl="m4,n3" data-msg="Make는 Router, n8n은 If 노드에서 길이 갈립니다"><td><b>분기 방식</b></td><td>Router 1개 + 경로마다 필터 설정</td><td>If 노드 1개 → true / false 출력 2개</td></tr>
+    <tr class="hlrow" tabindex="0" data-hl="m2,m3,n2" data-msg="Gemini 노드 + (Make만) Parse JSON 모듈이 반짝입니다"><td><b>AI 연결</b></td><td>Gemini 모듈 + API 키. 응답은 Parse JSON 모듈이 필드로 분리</td><td>Gemini 노드 + API 키. 응답이 글자(JSON 문자열)로 와서 조건식에서 풀어야 함</td></tr>
+    <tr class="hlrow" tabindex="0" data-hl="m1,n1" data-msg="트리거 노드: Make는 새 행이 없으면 0 credit, n8n은 실행 1회 = 1 execution"><td><b>무료 사용량</b></td><td>월 1,000 credits, 기간 제한 없음. 모듈 1회 = 1 credit. <b>새 행이 없는 확인은 0 credit</b></td><td>Cloud 14일 체험, 1,000 executions. 실행 1회 = 1 execution. 체험 후 유료</td></tr>
+    <tr class="hlrow" tabindex="0" data-hl="m5,m6,n4,n5" data-msg="마지막 노드를 눌러 입력·출력을 확인해 보세요"><td><b>실행 기록</b></td><td>History + 모듈별 입력·출력 묶음</td><td>Executions + 노드별 INPUT·OUTPUT</td></tr>
+    <tr class="hlrow" tabindex="0" data-hl="m1,n1" data-msg="트리거 노드: Make 15분 / n8n 1분마다 확인합니다"><td><b>트리거 주기</b></td><td>무료 15분 <span class="tip" tabindex="0" data-tip="폴링: 일정 간격으로 ‘새 데이터 있나?’ 하고 가서 확인하는 방식. 사건이 생기면 바로 알려 주는 웹훅과 반대입니다.">폴링</span></td><td>1분 <span class="tip" tabindex="0" data-tip="폴링: 일정 간격으로 ‘새 데이터 있나?’ 하고 가서 확인하는 방식.">폴링</span></td></tr>
+    <tr class="hlrow" tabindex="0" data-hl="" data-go="#code" data-msg="코드 블록은 도식에 없어요 — ④ 코드 시도로 이동합니다"><td><b>코드 블록</b></td><td>이번엔 쓰지 않음 (외부 Apps Script로 보완)</td><td>Code 노드로 JavaScript·Python 가능</td></tr>
+  </table></div>
+  <div class="grid2" style="margin-top:18px">
+    <div class="card"><h3 style="margin-top:0"><span class="tag t-make">Make</span> 이럴 때 적합</h3>
+      <p>건수가 적은 업무를 <b>무료로 오래</b> 돌릴 때. 몇 분 늦어도 되는 업무. 단계별 결과를 눈으로 확인하며 고치는 입문자.</p>
+      <p style="color:var(--muted);font-size:14px">단점: 15분 간격, 모듈마다 credit 소모, Router 필터를 경로마다 따로 설정</p></div>
+    <div class="card"><h3 style="margin-top:0"><span class="tag t-n8n">n8n</span> 이럴 때 적합</h3>
+      <p>반응 속도가 중요하거나 단계가 많을 때. 노코드로 막히면 Code 노드로 바로 채우고 싶을 때.</p>
+      <p style="color:var(--muted);font-size:14px">단점: 체험 후 유료, AI 응답을 한 번 더 풀어야 함, 한 번에 여러 행을 처리해 중복 알림이 갈 수 있음</p></div>
+  </div>
+  <div class="card" style="margin-top:18px"><b>연결한 계정·서비스와 권한</b>
+    <table style="margin-top:8px"><tr><th>서비스</th><th>용도</th><th>허용 범위</th></tr>
+    <tr><td>Google 계정 (이메일은 <code>ds****@gmail.com</code> 형태로 가림)</td><td>Sheets 읽기·쓰기</td><td>Sheets 용도로만 연결 (Gmail·Calendar 등은 연결하지 않음)</td></tr>
+    <tr><td>Google AI Studio</td><td>Gemini 호출</td><td>API 키 1개 (<code>****</code>)</td></tr>
+    <tr><td>Discord 웹훅</td><td>채널 알림</td><td>해당 채널에 메시지 쓰기만</td></tr></table>
+    <p style="margin:10px 0 0;font-size:14px;color:var(--muted)">유료 기능은 쓰지 않았습니다. n8n은 무료 체험(결제 정보 미입력) 범위에서 사용했습니다.</p></div>
+</section>
+
+<section id="p2" class="reveal">
+  <div class="sec-h"><span class="num">3</span><h2>내가 정한 자동화 — 학습 질문 자동 응대</h2></div>
+  <p class="lead"><b>학습 질문이 들어오면 AI가 답변 초안을 만들고, 어려운 질문만 멘토에게 넘기기</b></p>
+  <div class="grid3" style="margin-bottom:22px">
+    <div class="card"><b>왜 이 업무?</b><p style="margin:6px 0 0">스터디 운영자가 매일 하던 일(질문 읽기 → 쉬운 건 답하기 → 어려운 건 멘토에게 → 목록 정리)을 대신하게 했습니다.</p></div>
+    <div class="card"><b>왜 Make?</b><p style="margin:6px 0 0">① <b>무료 사용량</b>: 기간 제한 없이 계속 동작<br>② <b>AI 연결 방식</b>: Parse JSON으로 결과를 필드로 나눠 시트와 분기 양쪽에서 재사용<br>③ 모듈별 입출력 확인이 쉬움</p></div>
+    <div class="card"><b>구성 (트리거 + 액션 + 분기)</b><p style="margin:6px 0 0">트리거: Form → 시트 새 행<br>액션: <b>Gemini(생성형 AI)</b> · Parse JSON · 시트 기록 · Discord 전송<br>분기: <code>level = 어려움</code> ?</p></div>
+  </div>
+  <div class="say"><b>이렇게 설명하세요</b><ul>
+    <li>AI가 만든 결과가 <b>다음 단계로 넘어가는 지점</b>은 <span class="tip" tabindex="0" data-tip="Parse JSON: AI가 준 글자(JSON 문자열)를 level, answer 같은 칸(필드)으로 나누는 Make 모듈">Parse JSON</span>입니다. 여기서 <code>level</code>과 <code>answer</code>가 필드로 나뉘어 시트 기록과 분기에 쓰입니다.</li>
+    <li>학습자 A·B는 수동 실행, C는 <b>사람 손 없이</b> 스케줄로 처리된 실제 사례입니다.</li></ul></div>
+  <div class="ctl" id="c2"></div>
+  <form class="mine" id="f2"><b>✍️ 직접 학습 질문을 써 보세요</b> <span class="mut">— 데모용: 오류·환경·충돌 같은 단어가 있으면 “어려움”으로 나눕니다 (실제로는 Gemini가 판단)</span>
+    <div class="row"><input id="f2n" placeholder="이름 (예: 학습자Z)" maxlength="12" aria-label="이름"><input id="f2q" placeholder="질문 (예: git push가 rejected 돼요)" maxlength="100" required aria-label="질문"><button class="pri">이 질문으로 실행</button></div></form>
+  <p class="mut">🖱 노드를 누르면 그 단계가 열리고, <kbd>N</kbd>/<kbd>P</kbd>/<kbd>R</kbd> 단축키도 됩니다. 화면에 보이는 도식이 대상이에요.</p>
+  <div class="meter"><div>이 실행의 credit<b id="cred">0</b></div><div>월 처리 가능 건수<b>≈ 200건</b></div><div>빈 확인 (새 행 없음)<b>0 credit</b></div></div>
+  <div class="card tool" id="p2tool"></div>
+  <h3>실제 실행 화면 (증거) <span style="font-size:14px;color:var(--muted)">— 클릭하면 크게 보입니다</span></h3>
+  <div class="gal" id="g2"></div>
+</section>
+
+<section id="code" class="reveal">
+  <div class="sec-h"><span class="num">4</span><h2>코드 시도 — 15분을 기다리지 않게</h2></div>
+  <p class="lead">노코드의 첫 번째 한계: 시트 트리거는 <b>일정 간격으로 확인(<span class="tip" tabindex="0" data-tip="폴링: 일정 간격으로 새 데이터가 있는지 가서 확인하는 방식">폴링</span>)</b>해서, 폼을 내도 최대 15분을 기다려야 했습니다. AI가 준 Apps Script 코드를 붙여 해결했습니다.</p>
+  <div class="say"><b>이렇게 설명하세요</b><ul><li>위쪽 줄은 기본 방식, 아래쪽 줄은 코드를 붙인 방식입니다. <b>폼 제출하기</b>를 눌러 같은 순간에 출발시켜 보세요.</li></ul></div>
+  <div class="ctl"><button class="pri" id="raceGo">▶ 폼 제출하기</button><button id="raceReset">↺ 처음으로</button><span class="ivsel" id="ivSel">확인 간격 <label><input type="radio" name="iv" value="60"> 1분 (n8n)</label><label><input type="radio" name="iv" value="300"> 5분</label><label><input type="radio" name="iv" value="900" checked> 15분 (Make 무료)</label></span><span class="status">시간은 이해를 위해 압축해서 보여 줍니다</span></div>
+  <div class="card">
+    <div class="lane" id="laneA"><div class="lane-h"><span class="tag t-no">기본</span> 시트 폴링 (<span id="ivTxt">Make 무료 15분</span> 간격)<span class="clock" id="clkA">00:00</span></div>
+      <div class="track"><div class="fill"></div><div class="dot"></div>
+        <div class="stop"><div class="c">📝</div>Form 제출</div><div class="stop"><div class="c">▦</div>시트 새 행<small>아직 Make는 모름</small></div><div class="stop"><div class="c">⏳</div>다음 확인 기다림<small id="ivWait">최대 15분</small></div><div class="stop"><div class="c">⚙</div>Make 실행</div><div class="stop"><div class="c">💬</div>Discord 도착</div></div>
+      <div class="verdict" id="vA">⏱ 최악의 경우 <b>15분 대기</b> 후 실행</div></div>
+    <div class="lane" id="laneB"><div class="lane-h"><span class="tag t-ok">코드</span> Apps Script → Make <span class="tip" tabindex="0" data-tip="웹훅: 사건이 생기는 순간 상대가 우리 주소로 먼저 알려 주는 방식. 기다리지 않고 바로 실행됩니다.">웹훅</span> (Instant)<span class="clock" id="clkB">00:00</span></div>
+      <div class="track"><div class="fill"></div><div class="dot"></div>
+        <div class="stop"><div class="c">📝</div>Form 제출</div><div class="stop"><div class="c">▦</div>시트 새 행</div><div class="stop"><div class="c">📜</div>onFormSubmit<small>Apps Script</small></div><div class="stop"><div class="c">⚡</div>Make Webhook<small>Instant 실행</small></div><div class="stop"><div class="c">💬</div>Discord 도착</div></div>
+      <div class="verdict" id="vB">⚡ <b>제출 직후 실행</b> — Make History: Instant · Success · 7초</div></div>
+  </div>
+  <div class="grid2" style="margin-top:18px">
+    <div class="card"><b>1) AI에게 요청한 말</b><p style="font-size:14.5px;margin:6px 0 0">"학습 질문이 Google Form으로 들어오면 … 노코드 자동화를 만들려고 해. 폼 응답이 들어올 때 바로 Make 시나리오를 실행하는 Google Apps Script 코드를 짜 줘."</p>
+      <b style="display:block;margin-top:12px">3) 넣은 위치</b><p style="font-size:14.5px;margin:6px 0 0">시트 → 확장 프로그램 → Apps Script (프로젝트 <code>폼 즉시 전송</code>), 트리거 <code>스프레드시트에서 · 양식 제출 시</code>, Make는 첫 모듈을 Custom webhook으로 교체</p>
+      <b style="display:block;margin-top:12px">4) 결과</b><p style="font-size:14.5px;margin:6px 0 0"><span class="tag t-ok">성공</span> 제출 직후 Instant 실행, Success</p></div>
+    <div class="card"><b>2) 받은 코드 (웹훅 주소는 <code>****</code>로 가림)</b>
+<pre>/** @OnlyCurrentDoc */
+const WEBHOOK_URL = '****';
+
+function onFormSubmit(e) {
+  const v = e.namedValues;
+  const payload = { timestamp: v['타임스탬프'][0],
+    name: v['이름'][0], question: v['질문'][0] };
+  const response = UrlFetchApp.fetch(WEBHOOK_URL, {
+    method: 'post', contentType: 'application/json',
+    payload: JSON.stringify(payload),
+    muteHttpExceptions: true });
+  if (response.getResponseCode() !== 200)
+    throw new Error('웹훅 전송 실패');
+}</pre></div>
+  </div>
+  <div class="gal" id="g3"></div>
+</section>
+
+<section id="log" class="reveal">
+  <div class="sec-h"><span class="num">5</span><h2>작업 기록과 프롬프트 기록</h2></div>
+  <p class="lead">작업 기록(무엇을 어떻게 했는지)과 프롬프트 기록(AI에게 무엇을 물었는지)은 설계문서에서 따로 분리해 두었습니다.</p>
+  <div class="grid2">
+    <div><h3 style="margin-top:0">작업 기록 <span style="font-size:14px;color:var(--muted)">13건 · <span class="tag t-fix">수정</span> 표시</span></h3>
+      <ol class="tl" id="tl"></ol></div>
+    <div><h3 style="margin-top:0">프롬프트 기록 <span class="tag t-make">카테고리: 자동화</span></h3>
+      <div id="pr"></div>
+      <div class="card" style="margin-top:14px;background:#fffbeb;border-color:#fcd34d"><b>솔직하게 밝힐 점</b><p style="margin:6px 0 0;font-size:14.5px">설계문서 4.2(재시도·대체경로)와 4.3(모듈화)은 <b>확장 설계안</b>이고, 이번 구현에는 넣지 않았습니다. 실제로 만든 것은 4장의 기본 워크플로우와 코드 시도입니다.</p></div></div>
+  </div>
+</section>
+
+<section id="limits" class="reveal">
+  <div class="sec-h"><span class="num">6</span><h2>노코드의 한계 3건</h2></div>
+  <p class="lead">우회해서 해결한 기능은 한계로 적지 않았고, 정말 막힌 것만 기록했습니다.</p>
+  <div class="grid3 lim">
+    <div class="card"><h4>① 폼 제출 즉시 실행 <span class="tag t-ok">코드로 해결</span></h4><p>시트 트리거가 일정 간격 확인 방식이라 최대 15분 지연.</p><p class="by">→ 위 ④ 코드 시도(Apps Script 웹훅)로 해결</p></div>
+    <div class="card"><h4>② 멘토 답변을 시트에 되돌려 기록 <span class="tag t-no">미해결</span></h4><p>Discord 웹훅은 보내기만 되고 읽기는 안 됨. 읽으려면 봇과 토큰이 필요하고, 어떤 질문의 답인지 짝지을 방법도 없음.</p></div>
+    <div class="card"><h4>③ 뜻이 같은 중복 질문 묶기 <span class="tag t-no">미해결</span></h4><p>필터는 글자 일치만 비교. 의미 비교는 쌓인 질문을 매번 AI에 보내야 해 credit 부담이 큼.</p><p class="by">프로젝트 1의 중복 알림도 같은 뿌리</p></div>
+  </div>
+</section>
+
+<section id="numbers" class="reveal">
+  <div class="sec-h"><span class="num">7</span><h2>숫자로 보는 결과와 예상 질문</h2></div>
+  <div class="grid2">
+    <div class="card"><b>무료 한도 안에서 월 몇 건? (가산점)</b>
+      <table style="margin-top:8px"><tr><th>항목</th><th>실측 값</th></tr>
+      <tr><td>질문 1건 처리</td><td><b>5 credits</b> (트리거·Gemini·JSON·시트·HTTP 각 1)</td></tr>
+      <tr><td>새 행 없는 15분 확인</td><td><b>0 credit</b></td></tr>
+      <tr><td>무료 한도</td><td>월 1,000 credits → <b>월 약 200건</b></td></tr></table>
+      <p style="font-size:14px;color:var(--muted);margin:8px 0 0">학습자 5명 × 주 3건(월 65건)은 한도의 약 1/3. 10명 규모(월 220건)는 초과.</p></div>
+    <div class="card"><b>중복 처리 확인 (가산점)</b>
+      <p style="margin:6px 0 0">두 도구를 동시에 켰더니 <b>같은 긴급 알림이 중복</b>으로 왔습니다(오후 3:04, 3건). 원인은 두 도구가 같은 새 행을 각자 처리한 것.</p>
+      <p style="margin:6px 0 0">→ <span class="tag t-fix">수정</span> 같은 업무는 한 도구만 ON. 이후 중복 없음.</p>
+      <p style="font-size:14px;color:var(--muted);margin:6px 0 0">개선안(미구현): 처리 전 시트에서 중복 검색. 질문당 6 credits, 월 약 166건.</p></div>
+  </div>
+  <div class="card calc" id="calc" style="margin-top:18px"><b>🧮 월 실행 수 계산기 — 슬라이더를 움직여 보세요</b> <span class="mut">(실측: 질문 1건 = 5 credits, 무료 한도 월 1,000)</span>
+    <div class="sl">
+      <label>학습자 수 <output id="o1">8</output>명<input type="range" id="r1" min="1" max="30" value="8"></label>
+      <label>1인당 주간 질문 <output id="o2">3</output>건<input type="range" id="r2" min="1" max="10" value="3"></label>
+      <label>실패 후 재시도 비율 <output id="o3">0</output>%<input type="range" id="r3" min="0" max="30" value="0"></label>
+      <label class="chk"><input type="checkbox" id="r4"> 중복 확인 모듈 추가 (질문당 +1 credit)</label></div>
+    <div class="gauge"><div class="bar"><i id="gb"></i><span class="lim">한도 1,000</span></div><div id="gt"></div></div></div>
+  <h3>평가자 예상 질문</h3>
+  <details><summary>왜 Make를 골랐나요?</summary><p>비교 항목 3가지가 근거입니다. ① 무료 사용량: Make는 기간 제한 없이 계속 쓸 수 있고 n8n Cloud는 14일 체험 뒤 유료. ② AI 연결 방식: Make는 Parse JSON으로 AI 결과를 필드로 나눠 시트와 분기에서 재사용. ③ 실행 기록: 모듈별 입출력 확인이 쉬움. n8n이 반응은 더 빠르지만(1분 vs 15분) 학습 질문은 몇 분 늦어도 되는 업무입니다.</p></details>
+  <details><summary>두 도구의 가장 큰 차이는?</summary><p>분기와 AI 결과 처리 방식입니다. Make는 Parse JSON 모듈 + Router 필터, n8n은 If 노드 하나이지만 Gemini 응답이 글자로 와서 조건식에서 풀어야 했습니다. 무료 정책도 달라서, Make는 계속 무료, n8n은 체험 기간 제한이 있습니다.</p></details>
+  <details><summary>AI가 분류를 틀리면?</summary><p>Make는 모듈 말풍선에서 입력·출력을 바로 열어 어느 단계에서 틀렸는지 확인할 수 있습니다. 프롬프트에 분류 기준을 명시했고, 애매하면 멘토 확인 쪽으로 가도록 설계했습니다. 재시도·대체경로는 설계안(4.2)으로만 정리했습니다.</p></details>
+  <details><summary>개인정보·보안은 어떻게 했나요?</summary><p>실제 업무 데이터 없이 가짜 이름·질문만 썼습니다. 키·웹훅 주소·이메일·실명은 캡처에서 가렸고, 구글 연결은 시트 용도로만, Apps Script는 <code>@OnlyCurrentDoc</code>으로 해당 시트 하나에만 접근하게 했습니다.</p></details>
+  <details><summary>코드는 왜 썼고, 어디까지가 노코드인가요?</summary><p>폼 제출 즉시 실행이라는 한계 1을 풀려고 Apps Script 코드 한 조각만 썼습니다. 나머지(AI 호출·분기·시트 기록·Discord 전송)는 모두 노코드로 만들었습니다.</p></details>
+  <details><summary>유료 기능을 썼나요?</summary><p>쓰지 않았습니다. Make 무료 플랜, n8n 무료 체험(결제 정보 미입력), Gemini 무료 키, Discord 웹훅 모두 무료입니다.</p></details>
+</section>
+
+</main>
+
+<footer><div class="wrap">
+  산출물: 비교분석보고서.md · 설계문서.md · 한계기록서.md · 캡처는 <code>images/</code> 폴더 &nbsp;|&nbsp;
+  <a href="https://github.com/SongYoungsim/Codyssey-05" target="_blank" rel="noopener">GitHub 저장소</a>
+</div></footer>
+
+<div class="lb" id="lb"><button class="lb-nav" data-d="-1" aria-label="이전 사진">‹</button><figure><img alt=""><figcaption></figcaption></figure><button class="lb-nav" data-d="1" aria-label="다음 사진">›</button></div>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
+const NS='http://www.w3.org/2000/svg';
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+let SPEED=1;
+const RUN={};
+let toastT;function toast(m){const t=$('#toast');if(!m)return;t.textContent=m;t.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('on'),3400);}
+const sleep=ms=>new Promise(r=>setTimeout(r,RM?1:ms));
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function svgEl(tag,attrs,parent){const e=document.createElementNS(NS,tag);for(const k in attrs)e.setAttribute(k,attrs[k]);if(parent)parent.appendChild(e);return e;}
+const nowTxt=()=>new Date().toLocaleTimeString('ko-KR',{hour:'numeric',minute:'2-digit'});
+
+/* Flow: SVG 흐름도 (Make / n8n 화면 스타일) */
+class Flow{
+  constructor(host,spec){
+    this.spec=spec;this.gen=0;this.nodes={};this.edges={};
+    host.classList.add(spec.kind);
+    this.svg=svgEl('svg',{viewBox:`0 0 ${spec.w} ${spec.h}`,class:'flow '+spec.kind,role:'img','aria-label':spec.aria||''},null);
+    host.appendChild(this.svg);
+    spec.edges.forEach(e=>this.mkEdge(e));
+    spec.nodes.forEach(n=>this.mkNode(n));
+    this.token=svgEl('circle',{r:8,cx:-30,cy:-30,class:'token'},this.svg);
+  }
+  half(){return this.spec.kind==='make'?34:32}
+  mkNode(n){
+    const R=this.half(),k=this.spec.kind;
+    const g=svgEl('g',{class:'node',transform:`translate(${n.x},${n.y})`},this.svg);
+    svgEl('circle',{class:'ring',r:R+8},g);
+    const body=svgEl('g',{class:'body'},g);
+    if(k==='make'){
+      if(n.form){svgEl('rect',{x:-30,y:-30,width:60,height:60,rx:14,fill:'#fff',stroke:'#c9c3e6','stroke-width':2},body);}
+      else svgEl('circle',{r:R,fill:n.color},body);
+      const t=svgEl('text',{class:'ico',y:2,'font-size':n.form?26:(n.icon.length>2?18:28),fill:n.form?'#333':'#fff','font-weight':700},body);t.textContent=n.icon;
+      const b=svgEl('g',{class:'badge',transform:`translate(${R*.78},${-R*.78})`},g);
+      svgEl('circle',{r:12,fill:'#fff',stroke:'#16a34a','stroke-width':2},b);
+      const bt=svgEl('text',{class:'ico','font-size':13,fill:'#16a34a','font-weight':800},b);bt.textContent='✓';
+    }else{
+      svgEl('rect',{x:-32,y:-32,width:64,height:64,rx:14,fill:'#2b2b30',stroke:n.trig?'#ff6d5a':'#55555e','stroke-width':n.trig?2.5:2},body);
+      const t=svgEl('text',{class:'ico',y:2,'font-size':n.icon.length>2?18:28,fill:n.color||'#ddd','font-weight':700},body);t.textContent=n.icon;
+      if(n.trig){const z=svgEl('text',{class:'ico',x:-48,y:0,'font-size':18,fill:'#ff6d5a'},g);z.textContent='⚡';}
+      const b=svgEl('g',{class:'badge',transform:'translate(26,26)'},g);
+      svgEl('circle',{r:11,fill:'#16a34a'},b);
+      const bt=svgEl('text',{class:'ico','font-size':13,fill:'#fff','font-weight':800},b);bt.textContent='✓';
+    }
+    const l=svgEl('text',{class:'lbl',y:R+20},g);l.textContent=n.label;
+    if(n.sub){const s=svgEl('text',{class:'sub',y:R+36},g);s.textContent=n.sub;}
+    this.nodes[n.id]={g,spec:n};
+    g.setAttribute('tabindex','0');g.setAttribute('role','button');g.setAttribute('aria-label',n.label+' 단계 설명 보기');
+    const pick=()=>this.onSelect&&this.onSelect(n.id);
+    g.addEventListener('click',pick);
+    g.addEventListener('keydown',ev=>{if(ev.key==='Enter'||ev.key===' '){ev.preventDefault();pick();}});
+  }
+  mkEdge(e){
+    const R=this.half(),k=this.spec.kind;
+    const a=this.spec.nodes.find(n=>n.id===e.from),b=this.spec.nodes.find(n=>n.id===e.to);
+    const x1=a.x+R,y1=a.y,x2=b.x-R,y2=b.y,dx=(x2-x1)/2;
+    const g=svgEl('g',{class:'edge'},this.svg);
+    const p=svgEl('path',{d:`M${x1} ${y1} C${x1+dx} ${y1},${x2-dx} ${y2},${x2} ${y2}`},g);
+    const rec={g,path:p};
+    if(e.label){
+      const pt=p.getPointAtLength(p.getTotalLength()*(e.lp||.5));
+      const w=e.label.length*12+18;
+      const lg=svgEl('g',{class:'elab',transform:`translate(${pt.x},${pt.y})`},this.svg);
+      svgEl('rect',{x:-w/2,y:-11,width:w,height:22,rx:11},lg);
+      const t=svgEl('text',{},lg);t.textContent=e.label;rec.lab=lg;
+    }
+    if(k==='n8n'){
+      const it=svgEl('text',{class:'item',x:x2-26,y:y2-12},this.svg);it.textContent='1 item';rec.item=it;
+    }
+    this.edges[e.id]=rec;
+  }
+  reset(){
+    this.gen++;
+    Object.values(this.edges).forEach(e=>{e.g.setAttribute('class','edge');if(e.item)e.item.style.opacity=0;});
+    Object.values(this.nodes).forEach(n=>n.g.setAttribute('class','node'));
+    this.token.style.opacity=0;
+  }
+  skip(id){this.edges[id].g.classList.add('skip');}
+  mark(id){Object.keys(this.nodes).forEach(k=>this.nodes[k].g.classList.toggle('sel',k===id));}
+  pulse(ids){ids.forEach(id=>{const n=this.nodes[id];if(!n)return;n.g.classList.add('hl');setTimeout(()=>n.g.classList.remove('hl'),2600);});}
+  travel(id){
+    return new Promise(res=>{
+      const e=this.edges[id],p=e.path,L=p.getTotalLength(),gen=this.gen;
+      e.g.classList.add('live');this.token.style.opacity=1;
+      const dur=(RM?1:760)/SPEED,t0=performance.now();
+      const tick=now=>{
+        if(gen!==this.gen){res();return;}
+        const k=Math.min(1,(now-t0)/dur),q=k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2,pt=p.getPointAtLength(L*q);
+        this.token.setAttribute('cx',pt.x);this.token.setAttribute('cy',pt.y);
+        if(k<1)requestAnimationFrame(tick);
+        else{e.g.classList.remove('live');e.g.classList.add('done');this.token.style.opacity=0;if(e.item)e.item.style.opacity=1;res();}
+      };
+      requestAnimationFrame(tick);
+    });
+  }
+  activate(id){
+    return new Promise(res=>{
+      const n=this.nodes[id],gen=this.gen;n.g.classList.add('active');
+      setTimeout(()=>{if(gen!==this.gen){res();return;}n.g.classList.remove('active');n.g.classList.add('done');res();},RM?1:560/SPEED);
+    });
+  }
+}
+
+/* Runner: 재생 / 한 단계씩 / 처음으로 */
+function runner({flows,ctl,scenarios,build,onReset,statusEl}){
+  let gen=0,steps=[],idx=[],busy=false,auto=false,scn=Object.keys(scenarios)[0];
+  const total=()=>Math.max(...steps.map(s=>s.length)),done=()=>Math.max(...idx);
+  const remain=()=>flows.some((f,i)=>idx[i]<steps[i].length);
+  function ui(){
+    statusEl.textContent=`단계 ${done()} / ${total()}`;
+    $('.play',ctl).textContent=auto?'⏸ 일시정지':(!remain()?'▶ 다시 재생':(done()>0?'▶ 이어서 재생':'▶ 자동 재생'));
+  }
+  function load(s){
+    gen++;auto=false;busy=false;if(s)scn=s;
+    steps=flows.map((f,i)=>build(i,scenarios[scn]));idx=flows.map(()=>0);
+    flows.forEach(f=>{f.flow.reset();f.panel.placeholder();});onReset&&onReset();
+    $$('.sc',ctl).forEach(b=>b.classList.toggle('on',b.dataset.k===scn));ui();
+  }
+  async function exec(f,s,g){
+    if(s.edge){await f.flow.travel(s.edge);if(g!==gen)return;}
+    await f.flow.activate(s.node);if(g!==gen)return;
+    f.panel.show(s);s.after&&s.after(f.flow);s.fx&&s.fx();
+  }
+  async function once(){
+    if(busy||!remain())return false;busy=true;const g=gen;
+    await Promise.all(flows.map(async(f,i)=>{const s=steps[i][idx[i]];if(!s)return;idx[i]++;await exec(f,s,g);}));
+    if(g===gen)busy=false;ui();return true;
+  }
+  async function play(){
+    if(auto){auto=false;ui();return;}
+    if(!remain())load();
+    auto=true;ui();const g=gen;
+    while(auto&&g===gen&&remain()){await once();if(!(auto&&g===gen))break;await sleep(450/SPEED);}
+    if(g===gen){auto=false;ui();}
+  }
+  $('.play',ctl).onclick=play;
+  $('.next',ctl).onclick=async()=>{auto=false;if(!remain())load();await once();};
+  $('.rst',ctl).onclick=()=>load();
+  $('.spd',ctl).onchange=e=>{SPEED=+e.target.value;};
+  $$('.sc',ctl).forEach(b=>b.onclick=()=>load(b.dataset.k));
+  flows.forEach((f,i)=>{
+    f.flow.onSelect=id=>{
+      f.flow.mark(id);
+      const st=steps[i].find(x=>x.node===id);
+      if(st)f.panel.show(st);
+      else f.panel.show({k:'안내',title:f.flow.nodes[id].spec.label,plain:'이번 문의에서는 이 경로를 지나지 않아요. 위에서 문의 유형(긴급·일반·스팸 등)을 바꿔 실행하면 이 노드가 움직입니다.'});
+    };
+  });
+  function addScenario(key,def){
+    scenarios[key]=def;
+    let b=$('.sc[data-k="'+key+'"]',ctl);
+    if(!b){b=document.createElement('button');b.className='sc';b.dataset.k=key;b.onclick=()=>load(key);$('.grp',ctl).appendChild(b);}
+    b.textContent=def.name;load(key);
+  }
+  load();
+  return{load,play,addScenario,next:async()=>{auto=false;if(!remain())load();return once();},reset:()=>load()};
+}
+function ctlHTML(scn){
+  return `<div class="grp">${Object.entries(scn).map(([k,v])=>`<button class="sc" data-k="${k}">${esc(v.name)}</button>`).join('')}</div>
+  <div class="grp"><button class="pri play">▶ 자동 재생</button><button class="next">⏭ 다음 단계</button><button class="rst">↺ 처음으로</button>
+  <select class="spd" aria-label="속도"><option value="0.5">0.5배속</option><option value="1" selected>1배속</option><option value="2">2배속</option></select></div>
+  <span class="status"></span>`;
+}
+function panel(host){
+  return {
+    placeholder(){host.innerHTML='<div class="ph">▶ 재생하거나 “다음 단계”를 눌러 한 단계씩 확인하세요. 각 단계에서 <b>쉬운 설명</b>과 <b>입력 → 출력</b>이 여기에 나타납니다.</div>';},
+    show(s){host.innerHTML=`<div class="ins-h">${s.k?`<span class="ins-step">${esc(s.k)}</span>`:''}<b>${esc(s.title)}</b></div><p class="ins-plain">${esc(s.plain)}</p>
+      <div class="io">${s.inp!=null?`<div><div class="io-l">INPUT</div><pre>${esc(s.inp)}</pre></div>`:''}${s.out!=null?`<div><div class="io-l out">OUTPUT</div><pre>${esc(s.out)}</pre></div>`:''}</div>${s.note?`<div class="ins-note">💡 ${esc(s.note)}</div>`:''}`;}
+  };
+}
+function discordBox(host,title){
+  const name=title.replace(/^Discord\s*#?/,'');
+  const head=`<div class="hd"># ${esc(name)}</div><div class="empty">아직 메시지가 없어요</div>`;
+  host.innerHTML=`<h5>${esc(title)}</h5><div class="dc">${head}</div>`;
+  const box=$('.dc',host);
+  return{add(t){const e=$('.empty',box);if(e)e.remove();const m=document.createElement('div');m.className='m';m.innerHTML=`<div class="av">🤖</div><div><b>Spidey Bot</b><i>${nowTxt()}</i><div class="t">${esc(t)}</div></div>`;box.appendChild(m);},clear(){box.innerHTML=head;}};
+}
+function sheetBox(host,title,cols){
+  host.innerHTML=`<h5>${esc(title)}</h5><div class="sh"><table><tr>${cols.map(c=>`<th>${esc(c)}</th>`).join('')}</tr></table><div class="empty" style="padding:8px 10px">아직 행이 없어요</div></div>`;
+  const wrap=$('.sh',host),tb=$('table',wrap);
+  return{add(cells){const e=$('.empty',wrap);if(e)e.style.display='none';const tr=document.createElement('tr');tr.className='new';tr.innerHTML=cells.map(c=>`<td title="${esc(c)}">${esc(c)}</td>`).join('');tb.appendChild(tr);},clear(){$$('tr:not(:first-child)',tb).forEach(r=>r.remove());const e=$('.empty',wrap);if(e)e.style.display='';}};
+}
+
+/* 직접 입력 데모: 키워드 규칙 (실제 Gemini 호출이 아님) */
+const SIM_NOTE='⚠ 데모: 이 값은 키워드 규칙으로 만든 시뮬레이션입니다. 실제 시나리오에서는 Gemini가 판단합니다.';
+function simNote(list,s){if(s.sim)list.forEach(x=>{if(x.k&&x.k.indexOf('AI')>-1)x.note=(x.note?x.note+' ':'')+SIM_NOTE;});return list;}
+function classify1(text){
+  const t=text.toLowerCase();
+  const strong=['장애','오류','결제','환불','해지','먹통','로그인','접속'],soft=['즉시','오늘','급','당장'],spam=['광고','홍보','제휴','팔로워','할인','당첨','이벤트','최저가'];
+  const hasSpam=spam.some(w=>t.includes(w)),hasStrong=strong.some(w=>t.includes(w)),hasSoft=soft.some(w=>t.includes(w));
+  if(hasSpam&&!hasStrong)return'스팸';
+  if(hasStrong||hasSoft)return'긴급';
+  return'일반';
+}
+const clip=(x,n)=>x.length>n?x.slice(0,n)+'…':x;
+function classify2(q){
+  const t=q.toLowerCase();
+  const hard=['오류','에러','error','안 돼','안돼','충돌','환경','docker','도커','timeout','타임아웃','스레드','간헐','rejected','메모리','배포','서버','동시'];
+  return(hard.some(w=>t.includes(w))||q.length>60)?'어려움':'쉬움';
+}
+/* 프로젝트 1 */
+const SCN1={
+  urgent:{name:'🚨 긴급 문의',who:'김테스트',title:'결제가 두 번 됐어요',body:'오늘 오전 결제했는데 카드에서 두 번 빠져나갔습니다. 즉시 환불 부탁드립니다.',cat:'긴급',sum:'이중 결제 오류로 인한 즉시 환불 요청'},
+  normal:{name:'📦 일반 문의',who:'이테스트',title:'단체 구매 견적 문의',body:'(원문은 화면에서 생략)',cat:'일반',sum:'30개 단체 구매 단가 및 배송 기간 문의'},
+  spam:{name:'📢 스팸',who:'박테스트',title:'마케팅 제휴 제안',body:'(원문은 화면에서 생략)',cat:'스팸',sum:'SNS 팔로워 증가 서비스 광고 및 제휴 …'}
+};
+const PROMPT_SNIP='너는 회사 대표 메일함의 문의 분류 담당자다.\n… 긴급 / 일반 / 스팸 기준 …\n출력: {"category":"긴급|일반|스팸","summary":"30자 이내"}';
+function p1Steps(tool,res){
+  return (i,s)=>{
+    const u=s.cat==='긴급',json=`{"category":"${s.cat}","summary":"${s.sum}"}`;
+    const row=`이름: ${s.who}\n제목: ${s.title}\n문의 내용: ${s.body}`;
+    const discord=`🚨 긴급 문의 | 제목: ${s.title} | 요약: ${s.sum}`;
+    const put=()=>res.sheet.add([nowTxt(),s.who,s.title,s.cat,s.sum,tool]);
+    const send=()=>res.dc.add(discord);
+    const start={node:'f0',k:'시작',title:'Google Form에 문의 제출',plain:'사람이 폼을 제출하면 연결된 시트 `문의접수`에 한 줄이 생깁니다. 자동화는 이 한 줄에서 출발합니다.',inp:null,out:row};
+    if(tool==='Make')return[
+      start,
+      {edge:'e0',node:'m1',k:'① 트리거',title:'Google Sheets — Watch New Rows',plain:'시트의 새 행을 감지합니다. Make 무료 플랜은 15분마다 확인합니다(폴링). 새 행이 없으면 아무 일도 하지 않고 credit도 쓰지 않습니다.',inp:'(15분마다 새 행이 있는지 확인)',out:row},
+      {edge:'e1',node:'m2',k:'② AI',title:'Google Gemini AI — Generate a response',plain:'분류 기준이 적힌 프롬프트에 문의 내용을 끼워 Gemini에 보냅니다. Gemini가 분류와 한 줄 요약을 JSON으로 돌려줍니다.',inp:PROMPT_SNIP+`\n\n문의 제목: ${s.title}\n문의 내용: ${s.body}`,out:json},
+      {edge:'e2',node:'m3',k:'③ 변환',title:'JSON — Parse JSON',plain:'AI가 준 글자(JSON)를 category, summary 두 칸으로 나눕니다. 뒤 모듈이 이 칸을 그대로 가져다 씁니다.',inp:json,out:`category: ${s.cat}\nsummary: ${s.sum}`,note:'n8n은 이 변환 모듈이 따로 없고 조건식 안에서 풀어야 했습니다.'},
+      {edge:'e3',node:'m4',k:'④ 분기',title:'Router — 경로마다 필터',plain:`경로 1 필터는 category = 긴급, 경로 2 필터는 category ≠ 긴급. 이번 값은 “${s.cat}”이라 ${u?'경로 1':'경로 2'}로 갑니다.`,inp:`category: ${s.cat}`,out:u?'경로 1 ✓ 통과 / 경로 2 ✗':'경로 1 ✗ / 경로 2 ✓ 통과',after:f=>f.skip(u?'e5':'e4')},
+      u?{edge:'e4',node:'m5',k:'⑤ 알림',title:'HTTP — Discord 웹훅으로 POST',plain:'긴급 문의는 Discord 채널에 알림을 보냅니다. AI가 만든 요약이 메시지에 그대로 들어갑니다.',inp:`content: ${discord}`,out:'Status Code: 204 (전송 성공)',fx:send}
+       :{edge:'e5',node:'m6',k:'⑤ 기록',title:'Google Sheets — Add a Row',plain:'긴급이 아니면 `처리목록` 시트에 한 줄로 기록합니다. 처리도구 칸에는 “Make”라고 적어 어느 도구가 처리했는지 구분합니다.',inp:`접수시각, ${s.who}, ${s.title}, ${s.cat}, ${s.sum}, Make`,out:'처리목록에 행 1개 추가',fx:put}
+    ];
+    return[
+      start,
+      {edge:'e0',node:'n1',k:'① 트리거',title:'Google Sheets Trigger — On row added',plain:'시트의 새 행을 감지합니다. n8n은 1분마다 확인합니다(폴링). Make(15분)보다 반응이 빠릅니다.',inp:'(1분마다 새 행이 있는지 확인)',out:row},
+      {edge:'e1',node:'n2',k:'② AI',title:'Google Gemini — Message a model',plain:'같은 프롬프트로 Gemini를 부릅니다. 결과는 content → parts[0] → text 안에 “글자”로 들어옵니다.',inp:PROMPT_SNIP+`\n\n문의 제목: ${s.title}\n문의 내용: ${s.body}`,out:`content.parts[0].text =\n'${json}'`,note:'“Output Content as JSON”을 켜도 text 안에 글자로 와서, 다음 If에서 풀어야 합니다.'},
+      {edge:'e2',node:'n3',k:'③ 분기',title:'If — category = 긴급 ?',plain:`text 안의 JSON 글자를 풀어 category를 꺼내 “긴급”과 비교합니다. 이번 값은 “${s.cat}” → ${u?'true':'false'} 출력으로 갑니다.`,inp:`category: ${s.cat}`,out:u?'true ✓ → HTTP Request':'false ✓ → Append row',after:f=>f.skip(u?'e4':'e3')},
+      u?{edge:'e3',node:'n4',k:'④ 알림',title:'HTTP Request — Discord 웹훅 POST',plain:'true 경로: Discord 채널에 같은 알림을 보냅니다(JSON 본문의 content 필드).',inp:`content: ${discord}`,out:'전송 성공',fx:send}
+       :{edge:'e4',node:'n5',k:'④ 기록',title:'Google Sheets — Append row in sheet',plain:'false 경로: `처리목록` 시트에 한 줄을 추가합니다. 처리도구 칸에는 “n8n”.',inp:`접수시각, ${s.who}, ${s.title}, ${s.cat}, ${s.sum}, n8n`,out:'처리목록에 행 1개 추가',fx:put}
+    ];
+  };
+}
+function toolCard(parent,o){
+  const d=document.createElement('div');d.className='card tool';
+  d.innerHTML=`<div class="tool-h"><span class="tag ${o.cls}">${o.tool}</span><b>${esc(o.head)}</b><span class="d">${esc(o.desc)}</span></div>
+  <div class="canvas"></div><div class="below"><div class="insp"></div><div class="res"><div class="r-dc"></div><div class="r-sh"></div></div></div>`;
+  parent.appendChild(d);return d;
+}
+(function p1(){
+  const host=$('#p1tools');
+  const mk=[{tool:'Make',cls:'t-make',head:'Make 시나리오',desc:'둥근 모듈을 왼쪽에서 오른쪽으로 연결 · 15분마다 확인'},
+            {tool:'n8n',cls:'t-n8n',head:'n8n 워크플로우',desc:'사각 노드를 연결 · 1분마다 확인 · 실행 1회 = 1 execution'}];
+  const makeSpec={kind:'make',w:1000,h:330,aria:'Make 시나리오: 폼, 시트 트리거, Gemini, JSON 파싱, 라우터, HTTP와 시트 기록',
+    nodes:[{id:'f0',x:70,y:150,icon:'📝',form:1,label:'Google Form',sub:'문의 제출'},
+      {id:'m1',x:240,y:150,icon:'▦',color:'#16a34a',label:'Google Sheets',sub:'Watch New Rows'},
+      {id:'m2',x:410,y:150,icon:'✦',color:'#4f7cf5',label:'Google Gemini AI',sub:'Generate a response'},
+      {id:'m3',x:580,y:150,icon:'{ }',color:'#9b7bea',label:'JSON',sub:'Parse JSON'},
+      {id:'m4',x:745,y:150,icon:'⇶',color:'#5cb85c',label:'Router'},
+      {id:'m5',x:915,y:68,icon:'🌐',color:'#0a7cf0',label:'HTTP',sub:'Discord 웹훅'},
+      {id:'m6',x:915,y:238,icon:'▦',color:'#16a34a',label:'Google Sheets',sub:'Add a Row'}],
+    edges:[{id:'e0',from:'f0',to:'m1',label:'새 행'},{id:'e1',from:'m1',to:'m2'},{id:'e2',from:'m2',to:'m3'},{id:'e3',from:'m3',to:'m4'},
+      {id:'e4',from:'m4',to:'m5',label:'긴급',lp:.55},{id:'e5',from:'m4',to:'m6',label:'그 외',lp:.55}]};
+  const n8nSpec={kind:'n8n',w:1000,h:330,aria:'n8n 워크플로우: 폼, 시트 트리거, Gemini, If, HTTP Request와 시트 추가',
+    nodes:[{id:'f0',x:70,y:150,icon:'📝',label:'Google Form',sub:'문의 제출'},
+      {id:'n1',x:270,y:150,icon:'▦',color:'#34a853',label:'Google Sheets Trigger',sub:'On row added',trig:1},
+      {id:'n2',x:470,y:150,icon:'✦',color:'#7aa2ff',label:'Message a model',sub:'Google Gemini'},
+      {id:'n3',x:670,y:150,icon:'⑂',color:'#7ee0a0',label:'If',sub:'category = 긴급 ?'},
+      {id:'n4',x:895,y:68,icon:'🌐',color:'#a78bfa',label:'HTTP Request',sub:'Discord 웹훅'},
+      {id:'n5',x:895,y:238,icon:'▦',color:'#34a853',label:'Append row in sheet'}],
+    edges:[{id:'e0',from:'f0',to:'n1'},{id:'e1',from:'n1',to:'n2'},{id:'e2',from:'n2',to:'n3'},
+      {id:'e3',from:'n3',to:'n4',label:'true',lp:.55},{id:'e4',from:'n3',to:'n5',label:'false',lp:.55}]};
+  const flows=[],builders=[];
+  mk.forEach((m,i)=>{
+    const c=toolCard(host,m);
+    const flow=new Flow($('.canvas',c),i?n8nSpec:makeSpec);
+    const pn=panel($('.insp',c));
+    const res={dc:discordBox($('.r-dc',c),'Discord #긴급문의'),sheet:sheetBox($('.r-sh',c),'Google Sheet · 처리목록',['접수시각','이름','제목','분류','요약','처리도구'])};
+    flows.push({flow,panel:pn,res});builders.push(p1Steps(m.tool,res));
+  });
+  const ctl=$('#c1');ctl.innerHTML=ctlHTML(SCN1);
+  window.FL=flows.map(f=>f.flow);
+  RUN.p1=runner({flows,ctl,scenarios:SCN1,build:(i,s)=>simNote(builders[i](i,s),s),statusEl:$('.status',ctl)});
+  $('#f1').onsubmit=e=>{
+    e.preventDefault();
+    const t=$('#f1t').value.trim(),b=$('#f1b').value.trim(),n=$('#f1n').value.trim()||'홍테스트';
+    if(!t||!b)return;
+    const cat=classify1(t+' '+b);
+    RUN.p1.addScenario('custom',{name:'✍️ '+clip(t,8),who:n,title:t,body:b,cat,sum:clip(b,28),sim:true});
+    RUN.p1.play();
+  };
+  const clr=document.createElement('button');clr.textContent='🧹 결과 칸 비우기';clr.onclick=()=>flows.forEach(f=>{f.res.dc.clear();f.res.sheet.clear();});
+  $$('.grp',ctl)[1].appendChild(clr);
+})();
+
+/* 프로젝트 2 */
+const SCN2={
+  A:{name:'학습자A · 쉬운 질문',who:'학습자A',q:'파이썬에서 리스트와 튜플의 차이가 뭔가요?',lv:'쉬움',ans:'가장 큰 차이점은 리스트는 요소를 수정할 수 있는 가변 객체이고 튜플은 생성 후 수정할 수 없는 불변 객체라는 점입니다. 문법적으로 리스트는 대괄호를 사용하고 튜플은 소괄호를 사용하여 정의합니다. 따라서 데이터 변경이 잦다면 리스트를 쓰고 값이 변하지 않아야 하는 데이터를 보호하려면 튜플을 사용하는 것이 좋습니다.'},
+  B:{name:'학습자B · 어려운 질문',who:'학습자B',q:'멀티스레드 서버에서 간헐적으로 데이터가 꼬이는데 원인을 어떻게 찾아야 하나요?',lv:'어려움',ans:'멀티스레드 환경에서 데이터가 꼬이는 현상은 주로 공유 자원에 대한 경쟁 상태나 동기화 누락으로 인해 발생합니다. 정확한 원인 규명을 위해서는 공유 자원 접근 로직과 동시성 제어 방식에 대한 코드 확인이 필요합니다. 재현 조건이나 관련 코드 및 로그를 함께 공유해 주시면 보다 구체적인 원인 분석이 가능합니다.'},
+  C:{name:'학습자C · 자동 실행 사례',who:'학습자C',q:'HTML에서 div와 span의 차이가 뭔가요?',lv:'쉬움',ans:'div는 블록 레벨 요소로 줄바꿈이 발생하며 가로 전체 너비를 차지하지만, span은 인라인 요소로 줄바꿈 없이 콘텐츠 크기만큼만 공간을 차지합니다. 따라서 div는 전체 레이아웃 구역을 나눌 때 주로 사용하고, span은 문장 내 특정 텍스트에 스타일을 줄 때 주로 사용합니다.'}
+};
+(function p2(){
+  const host=$('#p2tool');
+  host.innerHTML=`<div class="tool-h"><span class="tag t-make">Make</span><b>학습 질문 자동 응대</b><span class="d">모듈 7개 · 트리거 → AI → 변환 → 시트 기록 → 분기 → Discord</span></div>
+  <div class="canvas"></div><div class="below"><div class="insp"></div><div class="res"><div class="r1"></div><div class="r2"></div><div class="r3"></div></div></div>`;
+  const spec={kind:'make',w:1100,h:330,aria:'Make 시나리오: 폼, 시트 트리거, Gemini, JSON, 시트 기록, 라우터, 멘토호출과 자동답변 HTTP',
+    nodes:[{id:'f0',x:60,y:150,icon:'📝',form:1,label:'Google Form',sub:'학습 질문'},
+      {id:'m1',x:215,y:150,icon:'▦',color:'#16a34a',label:'Google Sheets',sub:'Watch New Rows'},
+      {id:'m2',x:370,y:150,icon:'✦',color:'#4f7cf5',label:'Gemini AI',sub:'Generate a response'},
+      {id:'m3',x:525,y:150,icon:'{ }',color:'#9b7bea',label:'JSON',sub:'Parse JSON'},
+      {id:'m4',x:680,y:150,icon:'▦',color:'#16a34a',label:'Google Sheets',sub:'Add a Row'},
+      {id:'m5',x:830,y:150,icon:'⇶',color:'#5cb85c',label:'Router'},
+      {id:'m6',x:1010,y:68,icon:'🌐',color:'#0a7cf0',label:'HTTP',sub:'#멘토호출'},
+      {id:'m7',x:1010,y:238,icon:'🌐',color:'#0a7cf0',label:'HTTP',sub:'#자동답변'}],
+    edges:[{id:'e0',from:'f0',to:'m1',label:'새 행'},{id:'e1',from:'m1',to:'m2'},{id:'e2',from:'m2',to:'m3'},{id:'e3',from:'m3',to:'m4'},{id:'e4',from:'m4',to:'m5'},
+      {id:'e5',from:'m5',to:'m6',label:'어려움',lp:.55},{id:'e6',from:'m5',to:'m7',label:'어려움 아님',lp:.55}]};
+  const flow=new Flow($('.canvas',host),spec),pn=panel($('.insp',host));
+  const sheet=sheetBox($('.r1',host),'Google Sheet · 질문답변',['접수시각','이름','질문','난이도','답변초안']);
+  const dcAuto=discordBox($('.r2',host),'Discord #자동답변'),dcMentor=discordBox($('.r3',host),'Discord #멘토호출');
+  const cred=$('#cred');let credits=0;const bump=n=>{credits+=n;cred.textContent=credits;};
+  const build=(i,s)=>{
+    const hard=s.lv==='어려움',json=`{"level":"${s.lv}","answer":"${s.ans}"}`;
+    return[
+      {node:'f0',k:'시작',title:'Google Form에 학습 질문 제출',plain:'학습자가 폼을 내면 `질문접수` 시트에 한 줄이 생깁니다.',inp:null,out:`이름: ${s.who}\n질문: ${s.q}`},
+      {edge:'e0',node:'m1',k:'① 트리거',title:'Google Sheets — Watch New Rows',plain:'새 행을 감지합니다. 15분마다 확인하고, 새 질문이 없으면 0 credit입니다.',inp:'(15분마다 새 행 확인)',out:`이름: ${s.who}\n질문: ${s.q}`,fx:()=>bump(1)},
+      {edge:'e1',node:'m2',k:'② AI',title:'Gemini — Generate a response',plain:'질문을 읽고 난이도를 쉬움/어려움으로 나누고 초보자용 답변 초안(3문장 이내)을 JSON으로 만듭니다.',inp:`너는 프로그래밍 스터디의 조교다. … 난이도 기준 …\n질문: ${s.q}`,out:json,fx:()=>bump(1)},
+      {edge:'e2',node:'m3',k:'③ 변환',title:'JSON — Parse JSON  ← AI 결과가 다음 단계로 넘어가는 지점',plain:'AI가 준 글자를 level과 answer 두 칸으로 나눕니다. 이 두 값이 시트 기록과 분기에 그대로 쓰입니다.',inp:json,out:`Level: ${s.lv}\nAnswer: ${s.ans}`,note:'평가 항목 “AI 출력이 다음 단계로 전달된 화면”에 해당합니다.',fx:()=>bump(1)},
+      {edge:'e3',node:'m4',k:'④ 기록',title:'Google Sheets — Add a Row (질문답변)',plain:'질문·난이도·답변 초안을 `질문답변` 시트에 한 줄 기록합니다.',inp:`접수시각, ${s.who}, ${s.q}, ${s.lv}, (답변 초안)`,out:'질문답변에 행 1개 추가',fx:()=>{bump(1);sheet.add([nowTxt(),s.who,s.q,s.lv,s.ans]);}},
+      {edge:'e4',node:'m5',k:'⑤ 분기',title:'Router — level = 어려움 ?',plain:`경로 1 필터: level = 어려움 → #멘토호출 / 경로 2: 어려움 아님 → #자동답변. 이번 값은 “${s.lv}” → ${hard?'경로 1':'경로 2'}.`,inp:`level: ${s.lv}`,out:hard?'경로 1 ✓ / 경로 2 ✗':'경로 1 ✗ / 경로 2 ✓',note:'Router 자체는 credit을 쓰지 않습니다.',after:f=>f.skip(hard?'e6':'e5')},
+      hard?{edge:'e5',node:'m6',k:'⑥ 멘토 호출',title:'HTTP — #멘토호출 웹훅',plain:'어려운 질문은 멘토에게 넘깁니다. 질문과 AI 초안을 함께 보내 멘토가 바로 확인하게 합니다.',inp:`content: 🙋 멘토 호출 | 질문: ${s.q} | 이름: ${s.who} | 답변초안: …`,out:'Status Code: 204',fx:()=>{bump(1);dcMentor.add(`🙋 멘토 호출 | 질문: ${s.q} | 이름: ${s.who} | 답변초안: ${s.ans}`);}}
+        :{edge:'e6',node:'m7',k:'⑥ 자동 답변',title:'HTTP — #자동답변 웹훅',plain:'쉬운 질문은 AI 답변 초안을 채널에 바로 올립니다.',inp:`content: 💬 자동답변 | 질문: ${s.q} | 이름: ${s.who} | 답변초안: …`,out:'Status Code: 204',fx:()=>{bump(1);dcAuto.add(`💬 자동답변 | 질문: ${s.q} | 이름: ${s.who} | 답변초안: ${s.ans}`);}}
+    ];
+  };
+  const ctl=$('#c2');ctl.innerHTML=ctlHTML(SCN2);
+  RUN.p2=runner({flows:[{flow,panel:pn}],ctl,scenarios:SCN2,build:(i,s)=>simNote(build(i,s),s),statusEl:$('.status',ctl),onReset:()=>{credits=0;cred.textContent=0;}});
+  $('#f2').onsubmit=e=>{
+    e.preventDefault();
+    const q=$('#f2q').value.trim(),n=$('#f2n').value.trim()||'학습자Z';
+    if(!q)return;
+    const lv=classify2(q);
+    RUN.p2.addScenario('custom',{name:'✍️ '+clip(q,8),who:n,q,lv,ans:'(데모) 실제 시나리오에서는 Gemini가 이 질문에 대한 3문장 이내 답변 초안을 만듭니다.',sim:true});
+    RUN.p2.play();
+  };
+  const clr=document.createElement('button');clr.textContent='🧹 결과 칸 비우기';clr.onclick=()=>{sheet.clear();dcAuto.clear();dcMentor.clear();};
+  $$('.grp',ctl)[1].appendChild(clr);
+})();
+
+/* 코드 시도: 폴링 vs 웹훅 (확인 간격을 고를 수 있음) */
+(function race(){
+  const lanes={A:$('#laneA'),B:$('#laneB')};let raf=0,t0=0,IV=900;
+  const mmss=x=>{x=Math.round(x);return String(Math.floor(x/60)).padStart(2,'0')+':'+String(x%60).padStart(2,'0');};
+  const sched={A:[[0,0],[600,25],[1300,50],[8000,50],[8900,75],[9700,100]],B:[[0,0],[500,25],[1100,50],[1700,75],[2400,100]]};
+  const clock={A:t=>t<=1300?t/1300*3:(t<=8000?3+(t-1300)/6700*(IV-3):IV+(t-8000)/1700*7),B:t=>Math.min(7,t/2400*7)};
+  function pct(k,t){const sc=sched[k];for(let i=1;i<sc.length;i++){if(t<=sc[i][0]){const a=sc[i-1],b=sc[i];return a[1]+(b[1]-a[1])*((t-a[0])/(b[0]-a[0]||1));}}return 100;}
+  function draw(k,t){
+    const L=lanes[k],p=pct(k,t),tr=$('.track',L),w=tr.clientWidth*.8;
+    $('.fill',L).style.width=(w*p/100)+'px';
+    const dot=$('.dot',L);dot.style.left='calc(10% + '+(w*p/100)+'px)';dot.style.opacity=(p>0&&p<100)?1:0;
+    $$('.stop',L).forEach((el,i)=>{const at=i*25,waiting=k==='A'&&i===2&&t>1300&&t<8000;el.classList.toggle('hit',p>=at-.1&&!waiting);el.classList.toggle('wait',waiting);});
+    $('#clk'+k).textContent=mmss(clock[k](Math.min(t,k==='A'?9700:2400)));
+  }
+  function labels(){
+    const m=IV/60;
+    $('#ivTxt').textContent=IV===900?'Make 무료 15분':(IV===60?'n8n 1분':'5분');
+    $('#ivWait').textContent='최대 '+m+'분';
+    $('#vA').innerHTML='⏱ 최악의 경우 <b>'+m+'분 대기</b> 후 실행';
+  }
+  function tick(now){
+    const t=(now-t0)*(RM?20:1);draw('A',t);draw('B',t);
+    if(t>=2400)$('#vB').classList.add('on');
+    if(t>=9700){$('#vA').classList.add('on');return;}
+    raf=requestAnimationFrame(tick);
+  }
+  function reset(){cancelAnimationFrame(raf);$('#vA').classList.remove('on');$('#vB').classList.remove('on');labels();draw('A',0);draw('B',0);}
+  $$('input[name=iv]').forEach(r=>r.addEventListener('change',()=>{IV=+r.value;reset();}));
+  $('#raceGo').onclick=()=>{reset();t0=performance.now();raf=requestAnimationFrame(tick);};
+  $('#raceReset').onclick=reset;reset();
+})();
+
+/* 기록 데이터 */
+const LOG=[
+ ['12-05','미션 문서를 읽고 산출물 3종·요구사항을 정리, 제출 폴더와 문서 틀 생성'],
+ ['12-05','도구 비교: 무료로 분기가 되는 Make·n8n 선택, Zapier는 무료에서 분기(Paths) 불가라 제외, 알림은 Discord'],
+ ['12-05','Gemini 키 발급, Make·n8n 가입, Discord 웹훅, Google Form·시트(문의접수/처리목록) 준비'],
+ ['12-05','Make: Sheets 트리거 → Gemini → Parse JSON → Router → HTTP·Sheets 시나리오 구축'],
+ ['12-05','Make Run once로 긴급(Discord 204)·일반(시트 행 추가) 두 경로 확인·캡처'],
+ ['12-05','Make 15분 스케줄 ON, 손대지 않고 Schedule 자동 실행(Success) 확인'],
+ ['12-05','프로젝트 2 주제 확정: 학습 질문 자동 응대, AI에게 초안·프롬프트·가짜 질문 4건을 받아 정리'],
+ ['12-05','n8n 워크플로우 구축·Publish, 긴급은 Discord, 일반·스팸은 처리목록(n8n) 확인'],
+ ['12-06','프로젝트 2를 Make로 확정, 시나리오 복제·수정 후 학습자A(쉬움)·B(어려움) 두 경로 실행'],
+ ['12-06','15분 스케줄 ON, 학습자C 질문이 손대지 않고 자동 처리, 빈 확인은 0 credit 확인'],
+ ['12-06','[수정] 두 도구를 동시에 켜서 같은 긴급 알림이 중복(3건) → 한 업무는 한 도구만 ON으로 변경, 이후 중복 없음',1],
+ ['12-06','Apps Script 코드를 받아 붙이고 양식 제출 트리거 연결, Make는 Webhook으로 교체해 Instant 실행 확인'],
+ ['12-06','[수정] 설계문서에 작업단위·불안정 트리거 대응·모듈화 원칙 보완 (구현하지 않은 확장 설계안, 워크플로우는 변경 없음)',1]
+];
+$('#tl').innerHTML=LOG.map(([d,t,f],i)=>`<li class="${f?'fix':''}"><span class="d">${i+1} · 2026-${d}</span><br>${f?'<span class="tag t-fix">수정</span> ':''}${esc(t.replace('[수정] ',''))}</li>`).join('');
+const PR=[
+ ['“이 미션을 먼저 이해를 해. 그리고 나랑 진행할거야. 단계별로 설명과 실행을 자주적으로 하면 돼.”','요구사항 정리, 도구·워크플로우 설계'],
+ ['“근데, make와 비교해야 되는데 구글 시트 연결은 없어도 되나?”','n8n에도 Sheets 연결이 있는지 확인, 계정·권한 범위 기록'],
+ ['“Make와 n8n중 뭘 선택할지 비교검토해야 하는거 아냐?”','비교 항목 근거로 프로젝트 2 도구 확정'],
+ ['“학습 질문이 Google Form으로 들어오면 … 폼 응답이 들어올 때 바로 Make 시나리오를 실행하는 Google Apps Script 코드를 짜 줘.”','한계 1에 대한 코드 요청 → 코드 시도']
+];
+$('#pr').innerHTML=PR.map((p,i)=>`<div class="card" style="margin-bottom:10px;padding:12px 16px"><span class="tag t-make">자동화</span> <b>#${i+1}</b><p style="margin:6px 0 2px;font-size:14.5px">${esc(p[0])}</p><span style="font-size:13px;color:var(--muted)">용도: ${esc(p[1])}</span></div>`).join('');
+
+/* 갤러리 / 라이트박스 */
+const G={
+ g1:[['p1-make-config','Make 구성 화면 (웹훅 URL 가림)'],['p1-make-run-urgent','Make 긴급 경로: Gemini 출력과 Discord 204'],['p1-make-discord','Make 긴급 알림이 Discord에 도착'],['p1-make-run-normal','Make 일반 경로: 처리목록 행 추가'],['p1-make-history','Make History: Schedule 자동 실행 (이름 가림)'],
+     ['p1-n8n-config','n8n 구성 화면 (5개 노드, Published)'],['p1-n8n-gemini-output','n8n Gemini 출력: text 안의 JSON 글자'],['p1-n8n-discord-result','n8n 긴급 알림이 Discord에 도착'],['p1-n8n-run-normal','n8n 일반·스팸 행 추가 (처리도구 n8n)']],
+ g2:[['p2-config','프로젝트 2 전체 구성'],['p2-ai-output','AI 결과가 Parse JSON으로 넘어간 화면'],['p2-branch1','분기 경로 1: 어려움 → #멘토호출'],['p2-branch2','분기 경로 2: 쉬움 → #자동답변'],['p2-discord-mentor','#멘토호출에 올라온 질문과 AI 초안'],['p2-discord','#자동답변 (학습자C는 자동 실행)'],['p2-history','수동 개입 없는 Schedule 자동 실행 이력']],
+ g3:[['p3-code-script','Apps Script 코드 (웹훅 주소 가림)'],['p3-code-trigger','양식 제출 시 트리거 설정'],['p3-code-result','Make History: Instant 실행, Success, 7초 (이름 가림)']]
+};
+Object.entries(G).forEach(([id,list])=>{
+  $('#'+id).innerHTML=list.map(([f,c])=>`<figure data-src="images/${f}.png" data-cap="${esc(c)}"><img loading="lazy" src="images/${f}.png" alt="${esc(c)}"><figcaption>${esc(c)}</figcaption></figure>`).join('');
+});
+const lb=$('#lb');let lbList=[],lbI=0;
+function lbShow(){const f=lbList[lbI];$('img',lb).src=f.dataset.src;$('figcaption',lb).textContent=f.dataset.cap+'  ('+(lbI+1)+' / '+lbList.length+')';lb.classList.add('on');}
+document.addEventListener('click',e=>{
+  const nav=e.target.closest('.lb-nav');
+  if(nav){lbI=(lbI+(+nav.dataset.d)+lbList.length)%lbList.length;lbShow();return;}
+  const f=e.target.closest('.gal figure');
+  if(f){lbList=[...f.parentNode.children];lbI=lbList.indexOf(f);lbShow();return;}
+  if(lb.classList.contains('on'))lb.classList.remove('on');
+});
+
+/* 비교표 행 클릭 → 시연 도식에서 해당 노드 반짝 */
+function hlRow(r){
+  $$('.hlrow').forEach(x=>x.classList.toggle('on',x===r));
+  const ids=(r.dataset.hl||'').split(',').filter(Boolean);
+  const go=$(r.dataset.go||'#p1tools');
+  go.scrollIntoView({behavior:RM?'auto':'smooth',block:'center'});
+  setTimeout(()=>{(window.FL||[]).forEach(f=>f.pulse(ids));},RM?0:600);
+  toast(r.dataset.msg||'');
+}
+document.addEventListener('click',e=>{const r=e.target.closest('.hlrow');if(r&&!e.target.closest('.tip'))hlRow(r);});
+document.addEventListener('keydown',e=>{
+  if(e.key==='Escape')lb.classList.remove('on');
+  if(lb.classList.contains('on')&&(e.key==='ArrowLeft'||e.key==='ArrowRight')){lbI=(lbI+(e.key==='ArrowRight'?1:-1)+lbList.length)%lbList.length;lbShow();return;}
+  if(e.key==='Enter'&&e.target.classList&&e.target.classList.contains('hlrow')){hlRow(e.target);return;}
+  if(/INPUT|TEXTAREA|SELECT|BUTTON/.test(e.target.tagName)||e.ctrlKey||e.metaKey||e.altKey)return;
+  const k=e.key.toLowerCase();
+  if(k.length!==1||!'npr'.includes(k))return;
+  const mid=innerHeight*.45;let key=null;
+  ['p1','p2'].forEach(id=>{const b=$('#'+id).getBoundingClientRect();if(b.top<=mid&&b.bottom>=mid)key=id;});
+  if(!key||!RUN[key])return;
+  if(k==='n')RUN[key].next();else if(k==='p')RUN[key].play();else RUN[key].reset();
+});
+
+/* 요구사항 표: ✔를 누르면 '설명 완료' 표시 (브라우저에 기억) */
+(function told(){
+  const cells=$$('#check td.ok'),KEY='m31-told',out=$('#told');let st=[];
+  try{st=JSON.parse(localStorage.getItem(KEY)||'[]');}catch(err){st=[];}
+  function paint(){
+    cells.forEach((c,i)=>{const on=st.includes(i);c.classList.toggle('told',on);c.textContent=on?'☑':'✔';});
+    out.textContent='✔를 누르면 “설명 완료”로 표시됩니다 — 설명 완료 '+st.length+' / '+cells.length;
+  }
+  cells.forEach((c,i)=>{c.title='클릭: 설명 완료 표시';c.style.cursor='pointer';c.onclick=()=>{st=st.includes(i)?st.filter(x=>x!==i):[...st,i];try{localStorage.setItem(KEY,JSON.stringify(st));}catch(err){}paint();};});
+  paint();
+})();
+
+/* 월 실행 수 계산기 */
+(function calc(){
+  const r=['r1','r2','r3'].map(id=>$('#'+id)),d=$('#r4');
+  function upd(){
+    const n=+r[0].value,w=+r[1].value,rt=+r[2].value,dup=d.checked;
+    $('#o1').textContent=n;$('#o2').textContent=w;$('#o3').textContent=rt;
+    const q=Math.round(n*w*4.3),cpr=5+(dup?1:0),cr=Math.round(q*cpr*(1+rt/100)),pct=cr/10,max=Math.floor(1000/(cpr*(1+rt/100)));
+    const gb=$('#gb');gb.style.width=Math.min(100,pct)+'%';gb.style.background=pct>=100?'#dc2626':(pct>=70?'#d97706':'#16a34a');
+    $('#gt').innerHTML='월 약 <b>'+q+'건</b> 질문 → <b>'+cr.toLocaleString('ko-KR')+' credits</b> (한도의 <b>'+Math.round(pct)+'%</b>)<br>'+(pct>=100?'⚠ 무료 한도를 넘습니다. 모듈 수를 줄이거나 유료 플랜을 검토해야 해요.':'✔ 무료 한도 안입니다.')+' 이 설정에서 한 달에 최대 <b>'+max+'건</b>까지 처리할 수 있어요.';
+  }
+  [...r,d].forEach(x=>x.addEventListener('input',upd));upd();
+})();
+
+/* 스크롤 연출 / 내비 */
+const io=new IntersectionObserver(es=>es.forEach(x=>{if(x.isIntersecting)x.target.classList.add('in');}),{threshold:.06});
+$$('.reveal').forEach(s=>io.observe(s));
+const links=$$('nav.top a'),secs=['intro','check','p1','compare','p2','code','log','limits','numbers'].map(id=>$('#'+id));
+const spy=new IntersectionObserver(es=>es.forEach(x=>{if(x.isIntersecting){const id=x.target.id;links.forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+id));}}),{rootMargin:'-45% 0px -50% 0px'});
+secs.forEach(s=>spy.observe(s));
+</script>
+</body>
+</html>
